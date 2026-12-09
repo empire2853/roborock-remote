@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot vacuum</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f1ec; color: #222;
+           display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; }
+    form { background: #fff; padding: 2.5rem; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+           width: min(380px, 90vw); }
+    h1 { font-size: 1.8rem; margin: 0 0 1.5rem; }
+    label { font-size: 1.2rem; display: block; margin-bottom: .5rem; }
+    input { font-size: 1.4rem; padding: .7rem; width: 100%; box-sizing: border-box; border: 2px solid #ccc; border-radius: 10px; }
+    button { margin-top: 1.2rem; font-size: 1.4rem; padding: .8rem; width: 100%; border: 0; border-radius: 10px;
+             background: #2f6f4f; color: #fff; cursor: pointer; }
+    .error { color: #b3261e; font-size: 1.1rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <form method="post" action="/login">
+    <h1>🧹 Robot vacuum</h1>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autofocus autocomplete="current-password">
+    <button type="submit">Open</button>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  </form>
+</body>
+</html>

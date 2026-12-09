@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot vacuum</title>
+  <style>
+    :root { --green: #2f6f4f; --amber: #b26a00; --red: #b3261e; --grey: #5f6368; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f1ec; color: #222;
+           margin: 0; padding: 2rem 1rem; font-size: 1.2rem; }
+    main { max-width: 760px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: baseline; }
+    h1 { font-size: 2rem; margin: 0 0 1rem; }
+    h2 { font-size: 1.4rem; margin: 0 0 1rem; }
+    .card { background: #fff; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    #status { font-size: 1.5rem; }
+    .buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; }
+    button { font-size: 1.35rem; padding: 1rem; border: 0; border-radius: 12px; cursor: pointer; color: #fff; background: var(--green); }
+    button.amber { background: var(--amber); }
+    button.grey { background: var(--grey); }
+    button:disabled { opacity: .5; cursor: wait; }
+    .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .6rem; margin-bottom: 1rem; }
+    .rooms label { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; border: 2px solid #ddd; border-radius: 12px; cursor: pointer; font-size: 1.3rem; }
+    .rooms input { width: 1.5rem; height: 1.5rem; }
+    .rooms label:has(input:checked) { border-color: var(--green); background: #eaf4ee; }
+    #message { min-height: 1.6rem; font-size: 1.3rem; margin: 0 0 1rem; }
+    #message.error { color: var(--red); }
+    .link { background: none; color: var(--grey); font-size: 1rem; padding: 0; text-decoration: underline; }
+    .muted { color: var(--grey); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🧹 Robot vacuum</h1>
+    <form method="post" action="/logout"><button class="link" type="submit">Log out</button></form>
+  </header>
+
+  <p id="message" role="status"></p>
+
+  <section class="card">
+    <h2>Right now</h2>
+    <p id="status" class="muted">Checking on the robot…</p>
+  </section>
+
+  <section class="card">
+    <h2>Quick buttons</h2>
+    <div class="buttons">
+      <button data-action="clean_all">Clean whole house</button>
+      <button data-action="pause" class="amber">Stop</button>
+      <button data-action="home" class="grey">Go back to dock</button>
+      <button data-action="find" class="grey">Find it (beep)</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Clean only some rooms</h2>
+    <div id="rooms" class="rooms"><span class="muted">Loading rooms…</span></div>
+    <div class="buttons"><button data-action="clean_rooms">Clean ticked rooms</button></div>
+  </section>
+
+  <section class="card" id="routines-card" hidden>
+    <h2>Routines</h2>
+    <div id="routines" class="buttons"></div>
+  </section>
+</main>
+
+<script>
+const msg = document.getElementById("message");
+function say(text, isError) { msg.textContent = text; msg.className = isError ? "error" : ""; }
+
+function el(tag, attrs, text) {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v));
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+async function call(url, options) {
+  const res = await fetch(url, options);
+  if (res.status === 401) { location.href = "/login"; return null; }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong. Try again.");
+  return data;
+}
+
+async function refresh() {
+  try {
+    const data = await call("/api/state");
+    if (!data) return;
+    document.getElementById("status").textContent = data.status.text;
+    document.getElementById("status").className = "";
+
+    const rooms = document.getElementById("rooms");
+    const ticked = new Set([...rooms.querySelectorAll("input:checked")].map(i => i.value));
+    rooms.replaceChildren(...data.rooms.map(r => {
+      const label = el("label");
+      const box = el("input", { type: "checkbox", value: r.id });
+      box.checked = ticked.has(String(r.id));
+      label.append(box, document.createTextNode(r.name));
+      return label;
+    }));
+    if (!data.rooms.length) rooms.replaceChildren(el("span", { class: "muted" }, "No rooms found. Set up the map in the Roborock app."));
+
+    const routines = document.getElementById("routines");
+    routines.replaceChildren(...data.routines.map(r => el("button", { "data-action": "routine", "data-routine": r.id }, r.name)));
+    document.getElementById("routines-card").hidden = !data.routines.length;
+  } catch (err) {
+    document.getElementById("status").textContent = err.message;
+  }
+}
+
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const body = { action: button.dataset.action };
+  if (body.action === "clean_rooms") {
+    body.rooms = [...document.querySelectorAll("#rooms input:checked")].map(i => Number(i.value));
+    if (!body.rooms.length) { say("Tick at least one room first.", true); return; }
+  }
+  if (body.action === "routine") body.routine_id = Number(button.dataset.routine);
+
+  document.querySelectorAll("button[data-action]").forEach(b => b.disabled = true);
+  say("Sending…");
+  try {
+    const data = await call("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (data) say("✅ " + data.message);
+    setTimeout(refresh, 4000);
+  } catch (err) {
+    say(err.message, true);
+  } finally {
+    document.querySelectorAll("button[data-action]").forEach(b => b.disabled = false);
+  }
+});
+
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+</script>
+</body>
+</html>
