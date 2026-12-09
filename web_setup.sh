@@ -13,7 +13,7 @@ fi
 if ! command -v gcloud >/dev/null 2>&1; then
   if [[ ! -x "$HOME/google-cloud-sdk/bin/gcloud" ]]; then
     echo "==> Installing Google Cloud tools (about a minute)..."
-    curl -sSL https://dl.google.com/dl/cloudsdk/channels/rapid/google-cloud-cli-linux-x86_64.tar.gz | tar xz -C "$HOME"
+    curl -fsSL https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-linux-x86_64.tar.gz | tar xz -C "$HOME"
   fi
   export PATH="$HOME/google-cloud-sdk/bin:$PATH"
 fi
