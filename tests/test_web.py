@@ -61,3 +61,8 @@ def test_task_endpoints_need_token(client):
 def test_poll_endpoint(client):
     assert client.get("/tasks/poll").status_code == 403
     assert client.get("/tasks/poll?token=tok").json() == {"handled": 0}
+
+
+def test_privacy_page_is_public(client):
+    r = client.get("/privacy")
+    assert r.status_code == 200 and "Privacy" in r.text

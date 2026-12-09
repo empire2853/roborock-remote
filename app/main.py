@@ -248,6 +248,25 @@ async def poll(token: str = ""):
     return {"handled": handled}
 
 
+PRIVACY_HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacy - Robot vacuum</title>
+<style>body{font-family:system-ui,sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.5}</style>
+</head><body><h1>Privacy</h1>
+<p>This is a private tool for one household to control its own robot vacuum.</p>
+<ul>
+<li>It reads text messages that Google Voice forwards to the household's own robot Gmail account,
+and replies to them. It ignores and stores nothing from senders who aren't on its allow list.</li>
+<li>It does not read any other email, sell or share data, or use it for anything else.</li>
+<li>Logins are kept in Google Cloud Secret Manager. Nothing is stored about the people who text it.</li>
+<li>Access can be removed at any time at myaccount.google.com, Security, Third-party connections.</li>
+</ul></body></html>"""
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy():
+    return PRIVACY_HTML
+
+
 @app.get("/healthz")
 async def healthz():
     return {"ok": True}
