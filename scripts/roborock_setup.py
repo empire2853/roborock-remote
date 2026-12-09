@@ -74,9 +74,7 @@ async def check(email: str, user_data: UserData) -> None:
 
 
 async def main() -> None:
-    if len(sys.argv) != 2:
-        sys.exit("Usage: python scripts/roborock_setup.py you@example.com")
-    email = sys.argv[1]
+    email = sys.argv[1] if len(sys.argv) > 1 else input("Your Roborock account email: ").strip()
     user_data = await login(email)
     await check(email, user_data)
 
