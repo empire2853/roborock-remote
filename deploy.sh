@@ -77,8 +77,8 @@ done
 
 TOPIC_PATH="projects/$GCP_PROJECT/topics/$TOPIC"
 echo "==> Building and deploying (takes a few minutes the first time)"
-# "^@^" makes gcloud split on @ instead of commas, because ALLOWED_NUMBERS and ROOM_NAMES contain commas.
-ENV_VARS="^@^ROBOROCK_EMAIL=${ROBOROCK_EMAIL:-}@ROBOROCK_DEVICE_NAME=${ROBOROCK_DEVICE_NAME:-}@GMAIL_CLIENT_ID=${GMAIL_CLIENT_ID:-}@GMAIL_PUBSUB_TOPIC=$TOPIC_PATH@ALLOWED_NUMBERS=${ALLOWED_NUMBERS:-}@ROOM_NAMES=${ROOM_NAMES:-}"
+# "^|^" makes gcloud split on | instead of commas (ALLOWED_NUMBERS and ROOM_NAMES contain commas, emails contain @).
+ENV_VARS="^|^ROBOROCK_EMAIL=${ROBOROCK_EMAIL:-}|ROBOROCK_DEVICE_NAME=${ROBOROCK_DEVICE_NAME:-}|GMAIL_CLIENT_ID=${GMAIL_CLIENT_ID:-}|GMAIL_PUBSUB_TOPIC=$TOPIC_PATH|ALLOWED_NUMBERS=${ALLOWED_NUMBERS:-}|ROOM_NAMES=${ROOM_NAMES:-}"
 gcloud run deploy "$SERVICE" --source . --region "$GCP_REGION" --quiet \
   --allow-unauthenticated --min-instances 0 --max-instances 1 --concurrency 20 \
   --memory 512Mi --cpu 1 --timeout 120 \
