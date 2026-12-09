@@ -5,6 +5,7 @@
 #
 # Needs: gcloud CLI logged in (gcloud auth login), a filled-in .env, and roborock_user_data.json.
 set -euo pipefail
+export CLOUDSDK_CORE_DISABLE_PROMPTS=1   # never stop to ask yes/no questions
 cd "$(dirname "$0")"
 
 [[ -f .env ]] || { echo "Missing .env - copy .env.example and fill it in."; exit 1; }
