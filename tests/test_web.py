@@ -56,3 +56,8 @@ def test_task_endpoints_need_token(client):
     assert client.post("/tasks/gmail-push").status_code == 403
     assert client.post("/tasks/gmail-push?token=wrong").status_code == 403
     assert client.post("/tasks/gmail-push?token=tok").status_code == 204  # texting not configured: no-op
+
+
+def test_poll_endpoint(client):
+    assert client.get("/tasks/poll").status_code == 403
+    assert client.get("/tasks/poll?token=tok").json() == {"handled": 0}

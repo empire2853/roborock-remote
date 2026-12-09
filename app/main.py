@@ -233,6 +233,21 @@ async def renew(token: str = ""):
     return {"watch_expires": result.get("expiration"), "handled": handled}
 
 
+@app.api_route("/tasks/poll", methods=["GET", "POST"])
+async def poll(token: str = ""):
+    """Called every minute by a free pinger (e.g. cron-job.org) when not using Google Pub/Sub.
+
+    Checks for new texts, and keeps a free host that sleeps when idle awake.
+    """
+    _check_task_token(token)
+    try:
+        handled = await process_texts()
+    except Exception:
+        _LOGGER.exception("Error while handling texts")
+        return JSONResponse({"error": "see logs"}, status_code=500)
+    return {"handled": handled}
+
+
 @app.get("/healthz")
 async def healthz():
     return {"ok": True}
