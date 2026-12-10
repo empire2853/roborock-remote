@@ -148,7 +148,8 @@ class GmailClient:
 
     def watch(self) -> dict:
         """Ask Gmail to notify our Pub/Sub topic about new mail. Must be renewed at least weekly."""
-        body = {"topicName": self._settings.gmail_pubsub_topic, "labelIds": ["INBOX"], "labelFilterBehavior": "include"}
+        # Watch the whole mailbox (not just the inbox), so a Gmail filter can move the texts out of the inbox.
+        body = {"topicName": self._settings.gmail_pubsub_topic}
         return self._api.users().watch(userId="me", body=body).execute()
 
     def new_texts(self) -> list[dict]:
