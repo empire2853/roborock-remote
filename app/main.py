@@ -152,6 +152,8 @@ async def api_action(request: Request, body: Action):
         elif body.action == "pause":
             await robot.pause()
             message = "Paused."
+        elif body.action == "resume":
+            message = "Carrying on where it stopped." if await robot.resume() else "There's nothing paused to carry on."
         elif body.action == "home":
             await robot.go_home()
             message = "Going back to the dock."

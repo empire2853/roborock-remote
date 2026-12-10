@@ -132,6 +132,12 @@ class FakeRobot:
     async def close(self):
         pass
 
+    async def resume(self):
+        self.calls.append(("resume",))
+        return self.paused
+
+    paused = True
+
 
 def run(text, robot):
     return asyncio.run(handle_text(text, robot))
@@ -157,3 +163,19 @@ def test_handle_text_unknown_room_does_nothing():
 
 def test_handle_text_robot_offline():
     assert run("clean", FakeRobot(fail=True)) == "The robot isn't answering."
+
+
+@pytest.mark.parametrize("text", ["resume", "Continue", "carry on", "keep going", "unpause"])
+def test_resume_intent(text):
+    assert parse(text, ROOMS).kind == "resume"
+
+
+def test_handle_text_resume():
+    robot = FakeRobot()
+    assert run("resume", robot) == "Carrying on where it stopped."
+    robot.paused = False
+    assert "nothing paused" in run("resume", robot)
+
+
+def test_stop_reply_mentions_resume():
+    assert "RESUME" in run("stop", FakeRobot())

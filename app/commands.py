@@ -12,6 +12,7 @@ HELP_TEXT = (
     "CLEAN - whole house\n"
     "CLEAN KITCHEN BEDROOM - just those rooms\n"
     "STOP - pause\n"
+    "RESUME - carry on after STOP\n"
     "HOME - back to dock\n"
     "STATUS - what it's doing\n"
     "ROOMS - list rooms\n"
@@ -24,6 +25,7 @@ _WHOLE_HOUSE = {"all", "everything", "house", "home", "whole", "entire", "everyw
 _HELP = {"help", "?", "commands", "menu", "hi", "hello", "options"}
 _STATUS = {"status", "battery", "state", "doing", "how"}
 _ROOMS = {"rooms", "list"}
+_RESUME = {"resume", "continue", "unpause", "carry", "keep"}
 _PAUSE = {"stop", "pause", "wait", "hold", "halt", "quiet", "enough"}
 _HOME = {"home", "dock", "charge", "return", "base", "back"}
 _FIND = {"find", "locate", "beep", "where"}
@@ -117,6 +119,8 @@ def parse(text: str, rooms: list[Room], routines: list[Routine] | None = None) -
         return Intent("status")
     if first in _FIND and (len(words) == 1 or rest_text in {"it", "robot", "the robot", "are you", "is it", "me"}):
         return Intent("find") if first != "where" else Intent("status")
+    if first in _RESUME:
+        return Intent("resume")
     if first in _PAUSE:
         return Intent("pause")
     if first in _HOME or (first == "go" and rest[:1] in (["home"], ["back"])) or _norm(text) in {"go to dock", "go dock"}:
@@ -161,7 +165,11 @@ async def handle_text(text: str, robot: Robot) -> str:
             return (await robot.status()).summary()
         if intent.kind == "pause":
             await robot.pause()
-            return "Paused. Text HOME to send it back to the dock."
+            return "Paused. Text RESUME to carry on, or HOME to send it back to the dock."
+        if intent.kind == "resume":
+            if await robot.resume():
+                return "Carrying on where it stopped."
+            return "There's nothing paused to carry on. Text CLEAN to start."
         if intent.kind == "home":
             await robot.go_home()
             return "Going back to the dock."

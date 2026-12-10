@@ -183,6 +183,25 @@ class Robot:
     async def find(self) -> None:
         await self._send(RoborockCommand.FIND_ME)
 
+    async def resume(self) -> bool:
+        """Continue a paused job (whole house, rooms or zone). Returns False if there was nothing to resume."""
+
+        async def action(props):
+            await props.status.refresh()
+            unfinished = getattr(props.status.in_cleaning, "value", props.status.in_cleaning)
+            if unfinished in (3, 11):  # rooms (or rooms + zones)
+                command = RoborockCommand.RESUME_SEGMENT_CLEAN
+            elif unfinished == 2:  # zone
+                command = RoborockCommand.RESUME_ZONED_CLEAN
+            elif unfinished == 1:  # whole house
+                command = RoborockCommand.APP_START
+            else:
+                return False
+            await props.command.send(command)
+            return True
+
+        return await self._run(action)
+
     async def run_routine(self, routine_id: int) -> None:
         async def action(props):
             await props.routines.execute_routine(routine_id)
