@@ -47,6 +47,24 @@ def test_extract_body_strips_footer():
     assert extract_body(GV_BODY) == "clean kitchen"
 
 
+# Layout of a real Google Voice email (December 2026), with a link line above the text.
+GV_BODY_2026 = """
+<https://voice.google.com>
+Clean kitchen and
+living room please
+YOUR ACCOUNT <https://voice.google.com> HELP CENTER
+<https://support.google.com/voice#topic=1707989> HELP FORUM
+<https://productforums.google.com/forum/#!forum/voice>
+You received this message because you opted in to receive email notifications.
+<https://voice.google.com/settings#messaging>.
+Google LLC
+"""
+
+
+def test_extract_body_2026_layout():
+    assert extract_body(GV_BODY_2026) == "Clean kitchen and living room please"
+
+
 def test_extract_numbers():
     assert extract_numbers(FROM) == {"9175551234", "2125550000"}
     assert extract_numbers("New text message from +1 (917) 555-1234") == {"9175551234"}

@@ -64,10 +64,11 @@ def extract_body(plain_text: str) -> str:
     for raw in plain_text.replace("\r\n", "\n").split("\n"):
         line = raw.strip()
         lowered = line.lower()
+        # A line that is only a link (Google Voice puts <https://voice.google.com> above the text): skip it.
+        if re.fullmatch(r"[<\[]https?://\S+[>\]]\.?", line):
+            continue
         if any(marker in lowered for marker in _FOOTER_MARKERS) or line.startswith(">"):
             break
-        if line.startswith("<http") or line.startswith("[http"):
-            continue
         lines.append(line)
     return " ".join(line for line in lines if line).strip()
 
